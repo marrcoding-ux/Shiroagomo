@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shiro - Kucing Virtual Lucu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito untuk nuansa imut -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fff1f2 0%, #fef3c7 50%, #e0f2fe 100%);
+        }
+        .font-cute {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi napas/gerak kucing */
+        @keyframes catBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-6px) scale(1.03); }
+        }
+        @keyframes catWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-6deg); }
+            75% { transform: rotate(6deg); }
+        }
+        @keyframes catSleep {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04, 0.96); }
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-60px) scale(1.3); opacity: 0; }
+        }
+
+        .cat-idle { animation: catBounce 2.5s ease-in-out infinite; }
+        .cat-happy { animation: catWiggle 0.45s ease-in-out 3; }
+        .cat-sleep { animation: catSleep 3s ease-in-out infinite; }
+
+        .float-particle {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 1.1s ease-out forwards;
+            font-size: 1.5rem;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-700 overflow-x-hidden">
+
+    <!-- Container Utama -->
+    <main class="w-full max-w-md bg-white/85 backdrop-blur-xl rounded-[2rem] shadow-2xl shadow-pink-200/70 border-4 border-white p-6 relative">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h1 class="font-cute text-2xl sm:text-3xl font-bold text-amber-500 flex items-center gap-2">
+                    
+                Shiro <span class="text-xl">🐾</span>
+                </h1>
+                <p class="text-xs font-bold text-slate-400">Teman kucing virtual lucumu!</p>
+            </div>
+            <div class="bg-amber-100 text-amber-600 font-cute font-bold text-xs px-3 py-1.5 rounded-full border border-amber-200 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span id="pet-level">Level 1</span>
+            </div>
+        </div>
+
+        <!-- Balon Kata Kucing -->
+        <div class="relative bg-pink-50 border-2 border-pink-200 rounded-2xl px-4 py-2.5 text-center mb-4">
+            <p id="pet-speech" class="text-sm font-bold text-pink-600">
+                Meong! I love you! Aku sayang banget sama kamu~ 🐱💕
+            </p>
+            <div class="w-3.5 h-3.5 bg-pink-50 border-r-2 border-b-2 border-pink-200 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
+        </div>
+
+        <!-- Area Kucing Interaktif -->
+        <div id="pet-stage" class="relative w-full h-48 rounded-3xl bg-gradient-to-b from-sky-100/80 to-amber-50/90 border-2 border-dashed border-amber-200 flex items-center justify-center mb-5 overflow-hidden select-none cursor-pointer" title="Klik kucing untuk mengelus!">
+            <!-- Awan hiasan -->
+            <div class="absolute top-3 left-5 text-2xl opacity-60">☁️</div>
+            <div class="absolute top-6 right-6 text-xl opacity-50">☁️</div>
+            <div class="absolute bottom-2 left-6 text-lg">🌼</div>
+            <div class="absolute bottom-2 right-7 text-lg">🌿</div>
+
+            <!-- Karakter Kucing -->
+            <div id="cat-avatar" class="cat-idle flex flex-col items-center transition-transform active:scale-90">
+                <span id="cat-emoji" class="text-8xl drop-shadow-md leading-none">🐱</span>
+                <span class="mt-2 px-3 py-0.5 rounded-full bg-white/80 text-[11px] font-extrabold text-amber-600 shadow-sm border border-amber-100">
+                    <span id="pet-mood-label">Ceria</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="space-y-3 mb-6">
+            <!-- Kenyang -->
+            <div>
+                <div class="flex justify-between text-xs font-extrabold mb-1">
+                    <span class="flex items-center gap-1 text-orange-500">
+                        <i data-lucide="utensils" class="w-3.5 h-3.5"></i> Kenyang
+                    </span>
+                    <span id="val-hunger" class="tabular-nums text-slate-500">80%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                    <div id="bar-hunger" class="h-full rounded-full bg-gradient-to-r from-orange-400 to-amber-400 transition-all duration-300" style="width: 80%"></div>
+                </div>
+            </div>
+
+            <!-- Senang -->
+            <div>
+                <div class="flex justify-between text-xs font-extrabold mb-1">
+                    <span class="flex items-center gap-1 text-pink-500">
+                        <i data-lucide="heart" class="w-3.5 h-3.5"></i> Senang
+                    </span>
+                    <span id="val-happy" class="tabular-nums text-slate-500">85%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                    <div id="bar-happy" class="h-full rounded-full bg-gradient-to-r from-pink-400 to-rose-400 transition-all duration-300" style="width: 85%"></div>
+                </div>
+            </div>
+
+            <!-- Energi -->
+            <div>
+                <div class="flex justify-between text-xs font-extrabold mb-1">
+                    <span class="flex items-center gap-1 text-sky-500">
+                        <i data-lucide="zap" class="w-3.5 h-3.5"></i> Energi
+                    </span>
+                    <span id="val-energy" class="tabular-nums text-slate-500">90%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                    <div id="bar-energy" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-400 transition-all duration-300" style="width: 90%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tombol Aksi Lucu -->
+        <div class="grid grid-cols-2 gap-3">
+            <button onclick="doAction('feed')" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-orange-400 to-amber-400 hover:from-orange-500 hover:to-amber-500 text-white font-cute font-bold text-sm shadow-lg shadow-orange-200 active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
+                🐟 Kasih Makan
+            </button>
+            <button onclick="doAction('pet')" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 text-white font-cute font-bold text-sm shadow-lg shadow-pink-200 active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
+                🤗 Elus Manja
+            </button>
+            <button onclick="doAction('play')" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-500 hover:to-teal-500 text-white font-cute font-bold text-sm shadow-lg shadow-emerald-200 active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
+                🧶 Ajak Main
+            </button>
+            <button onclick="doAction('sleep')" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-400 hover:from-sky-500 hover:to-indigo-500 text-white font-cute font-bold text-sm shadow-lg shadow-sky-200 active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
+                😴 Tidur Siang
+            </button>
+        </div>
+
+        <!-- Footer Mini -->
+        <p class="text-center text-[11px] font-bold text-slate-400 mt-5">
+            Klik langsung kucingnya buat dapat pelukan bonus! ✨
+        </p>
+    </main>
+
+    <script>
+        let state = {
+            hunger: 80,
+            happy: 85,
+            energy: 90,
+            xp: 0,
+            level: 1,
+            sleeping: false
+        };
+
+        const speechEl = document.getElementById('pet-speech');
+        const catEmoji = document.getElementById('cat-emoji');
+        const catAvatar = document.getElementById('cat-avatar');
+        const moodLabel = document.getElementById('pet-mood-label');
+        const stage = document.getElementById('pet-stage');
+
+        // Kumpulan kata-kata romantis lucu untuk setiap aksi
+        const romanceMessages = {
+            feed: [
+                'Nyam nyam! Ikan ini enak, tapi senyum kamu lebih manis~ 🐟💕',
+                'Makasih udah kasih makan! I love you sebanyak butiran nasi di mangkok ini! 😻',
+                'Perutku kenyang, hatiku juga penuh karena sayang sama kamu! 💖'
+            ],
+            pet: [
+                'Purrrr~ I love you! Elusanmu bikin aku makin sayang kamu! 💕',
+                'Kamu tahu nggak? Dari semua manusia di dunia, cuma kamu yang paling aku sayang! 😽',
+                'Aku sayang kamu lebih dari kucing sayang sama ikan asin~ 🐱❤️',
+                'Jangan berhenti elus ya... aku mau bareng kamu terus selamanya! 🥺💖'
+            ],
+            play: [
+                'Hihihi seru banget! Main sama kamu bikin aku lupa dunia, I love you! 🧶💕',
+                'Benang ini muter-muter kayak perasaanku ke kamu yang nggak ada habisnya~ 😹❤️',
+                'Makasih udah nemenin aku main! Kamu itu rumah ternyaman buat aku 🥰'
+            ],
+            sleep: [
+                'Zzz... mimpiin kamu lagi senyum manis ke aku... I love you~ 💤💖',
+                'Selamat tidur juga ya kalau kamu capek. Aku sayang kamu selalu! 😴💕',
+                'Zzz... peluk aku dong biar mimpinya makin indah... 🌙✨'
+            ]
+        };
+
+        function pickRandom(list) {
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        function clamp(val) {
+            return Math.max(0, Math.min(100, Math.round(val)));
+        }
+
+        function spawnParticle(emoji) {
+            const el = document.createElement('span');
+            el.className = 'float-particle';
+            el.textContent = emoji;
+            el.style.left = `${35 + Math.random() * 30}%`;
+            el.style.top = `${35 + Math.random() * 20}%`;
+            stage.appendChild(el);
+            setTimeout(() => el.remove(), 1100);
+        }
+
+        function triggerAnim(className, emoji, speech, mood) {
+            catAvatar.classList.remove('cat-idle', 'cat-happy', 'cat-sleep');
+            void catAvatar.offsetWidth; // reset animasi
+            catAvatar.classList.add(className);
+            catEmoji.textContent = emoji;
+            speechEl.textContent = speech;
+            moodLabel.textContent = mood;
+
+            if (className === 'cat-happy') {
+                setTimeout(() => {
+                    if (!state.sleeping) {
+                        catAvatar.classList.remove('cat-happy');
+                        catAvatar.classList.add('cat-idle');
+                    }
+                }, 1400);
+            }
+        }
+
+        function gainXP(amount) {
+            state.xp += amount;
+            if (state.xp >= 100) {
+                state.xp -= 100;
+                state.level += 1;
+                document.getElementById('pet-level').textContent = `Level ${state.level}`;
+                spawnParticle('🌟');
+                speechEl.textContent = `Yeay! Aku naik ke Level ${state.level}! Makin sayang kamu! 🎉`;
+            }
+        }
+
+        function updateBars() {
+            document.getElementById('val-hunger').textContent = `${state.hunger}%`;
+            document.getElementById('bar-hunger').style.width = `${state.hunger}%`;
+
+            document.getElementById('val-happy').textContent = `${state.happy}%`;
+            document.getElementById('bar-happy').style.width = `${state.happy}%`;
+
+            document.getElementById('val-energy').textContent = `${state.energy}%`;
+            document.getElementById('bar-energy').style.width = `${state.energy}%`;
+        }
+
+        function doAction(action) {
+            if (action === 'feed') {
+                state.sleeping = false;
+                state.hunger = clamp(state.hunger + 22);
+                state.happy = clamp(state.happy + 5);
+                triggerAnim('cat-happy', '😻', pickRandom(romanceMessages.feed), 'Kenyang');
+                spawnParticle('🐟');
+                spawnParticle('✨');
+                gainXP(20);
+            } else if (action === 'pet') {
+                state.sleeping = false;
+                state.happy = clamp(state.happy + 18);
+                triggerAnim('cat-happy', '😽', pickRandom(romanceMessages.pet), 'Manja');
+                spawnParticle('💖');
+                spawnParticle('💕');
+                gainXP(15);
+            } else if (action === 'play') {
+                if (state.energy < 15) {
+                    triggerAnim('cat-idle', '🥱', 'Aku ngantuk nih... peluk aku buat tidur siang yuk? 🥺💤', 'Ngantuk');
+                    return;
+                }
+                state.sleeping = false;
+                state.happy = clamp(state.happy + 25);
+                state.energy = clamp(state.energy - 18);
+                state.hunger = clamp(state.hunger - 10);
+                triggerAnim('cat-happy', '😹', pickRandom(romanceMessages.play), 'Girang');
+                spawnParticle('🧶');
+                spawnParticle('🎉');
+                gainXP(25);
+            } else if (action === 'sleep') {
+                state.sleeping = true;
+                state.energy = clamp(state.energy + 35);
+                state.hunger = clamp(state.hunger - 6);
+                triggerAnim('cat-sleep', '😴', pickRandom(romanceMessages.sleep), 'Tidur');
+                spawnParticle('💤');
+                gainXP(10);
+            }
+            updateBars();
+        }
+
+        // Klik langsung di area kucing
+        stage.addEventListener('click', () => doAction('pet'));
+
+        // Penurunan status perlahan biar terasa hidup
+        setInterval(() => {
+            if (!state.sleeping) {
+                state.hunger = clamp(state.hunger - 1);
+                state.happy = clamp(state.happy - 1);
+                state.energy = clamp(state.energy - 1);
+                if (state.hunger < 25) {
+                    catEmoji.textContent = '😿';
+                    moodLabel.textContent = 'Lapar';
+                    speechEl.textContent = 'Perutku bunyi kriuk-kriuk... kasih makan dong 🥺';
+                }
+                updateBars();
+            }
+        }, 7000);
+
+        window.onload = function() {
+            lucide.createIcons();
+            updateBars();
+        };
+    </script>
+</body>
+</html>
